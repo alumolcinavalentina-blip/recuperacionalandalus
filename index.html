@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Edad Media en la Península Ibérica</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1929;
+    --surface2: #252438;
+    --orange: #ff6b35;
+    --orange2: #ff9a5c;
+    --gold: #ffd166;
+    --teal: #06d6a0;
+    --red: #ef476f;
+    --text: #fffffe;
+    --muted: #a7a9be;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,107,53,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,53,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+  .bg-blob {
+    position: fixed; border-radius: 50%; filter: blur(80px);
+    pointer-events: none; z-index: 0;
+  }
+  .blob1 { width:400px; height:400px; background:rgba(255,107,53,0.12); top:-100px; right:-100px; animation: drift 12s ease-in-out infinite alternate; }
+  .blob2 { width:300px; height:300px; background:rgba(6,214,160,0.08); bottom:-50px; left:-80px; animation: drift 16s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { from{transform:translate(0,0)} to{transform:translate(30px,40px)} }
+
+  .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  header { text-align: center; padding: 3rem 0 2rem; }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  header p { color: var(--muted); font-size: 1.05rem; margin-top: .6rem; }
+
+  .scorebar {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 999px; padding: .4rem 1.2rem;
+    font-family: 'Syne', sans-serif; font-size: .9rem; font-weight: 700;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .chip span { color: var(--orange); }
+
+  #menu { animation: fadeUp .5s ease; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  @media(max-width:480px){ .mode-grid { grid-template-columns: 1fr; } }
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.6rem;
+    cursor: pointer; transition: all .25s ease;
+    position: relative; overflow: hidden;
+  }
+  .mode-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(255,107,53,0.15);
+  }
+  .mode-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,107,53,0.06), transparent);
+    opacity: 0; transition: opacity .25s;
+  }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-icon { font-size: 2.2rem; margin-bottom: .7rem; }
+  .mode-card h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: .3rem; }
+  .mode-card p { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+
+  #game { display: none; animation: fadeUp .4s ease; }
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; margin-bottom: .5rem; }
+  .progress-bar { height: 6px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--orange), var(--gold));
+    transition: width .4s ease;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .q-badge {
+    display: inline-block;
+    background: rgba(255,107,53,0.15); color: var(--orange2);
+    border-radius: 999px; padding: .2rem .8rem;
+    font-size: .8rem; font-weight: 500; margin-bottom: 1rem;
+  }
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.05rem, 3vw, 1.3rem);
+    font-weight: 700; line-height: 1.4;
+  }
+
+  .options { display: grid; gap: .75rem; }
+  .opt {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.3rem;
+    cursor: pointer; font-size: .98rem; line-height: 1.4;
+    transition: all .2s ease; text-align: left;
+    display: flex; align-items: center; gap: .8rem;
+  }
+  .opt-letter {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem;
+    flex-shrink: 0; transition: all .2s;
+  }
+  .opt:hover:not(.disabled) { border-color: var(--orange); background: rgba(255,107,53,0.07); }
+  .opt:hover:not(.disabled) .opt-letter { background: var(--orange); color: white; border-color: var(--orange); }
+  .opt.correct { border-color: var(--teal); background: rgba(6,214,160,0.1); }
+  .opt.correct .opt-letter { background: var(--teal); color: #0f0e17; border-color: var(--teal); }
+  .opt.wrong { border-color: var(--red); background: rgba(239,71,111,0.1); }
+  .opt.wrong .opt-letter { background: var(--red); color: white; border-color: var(--red); }
+  .opt.disabled { cursor: default; }
+
+  .feedback {
+    border-radius: 12px; padding: 1rem 1.3rem;
+    margin-top: 1rem; display: none;
+    font-size: .95rem; line-height: 1.5;
+  }
+  .feedback.show { display: block; animation: fadeUp .3s ease; }
+  .feedback.ok { background: rgba(6,214,160,0.12); border: 1px solid rgba(6,214,160,0.3); color: #06d6a0; }
+  .feedback.ko { background: rgba(239,71,111,0.12); border: 1px solid rgba(239,71,111,0.3); color: #ef476f; }
+
+  .fill-wrap { margin-top: 1.2rem; }
+  .fill-input {
+    width: 100%; padding: .9rem 1.2rem;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    outline: none; transition: border .2s;
+  }
+  .fill-input:focus { border-color: var(--orange); }
+  .fill-input.correct { border-color: var(--teal); background: rgba(6,214,160,0.07); }
+  .fill-input.wrong { border-color: var(--red); background: rgba(239,71,111,0.07); }
+
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+  .match-col { display: flex; flex-direction: column; gap: .6rem; }
+  .match-item {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: .8rem 1rem;
+    cursor: pointer; font-size: .9rem; line-height: 1.3;
+    transition: all .2s; user-select: none;
+  }
+  .match-item:hover:not(.used):not(.disabled) { border-color: var(--orange2); }
+  .match-item.selected { border-color: var(--gold); background: rgba(255,209,102,0.1); }
+  .match-item.matched { border-color: var(--teal); background: rgba(6,214,160,0.1); color: var(--teal); cursor: default; }
+  .match-item.error { border-color: var(--red); background: rgba(239,71,111,0.1); animation: shake .3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  .btn-next {
+    width: 100%; padding: 1rem;
+    background: linear-gradient(135deg, var(--orange), var(--orange2));
+    color: white; border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; margin-top: 1rem;
+    transition: all .2s; display: none;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,107,53,0.4); }
+  .btn-next.show { display: block; animation: fadeUp .3s ease; }
+
+  #result { display: none; text-align: center; animation: fadeUp .5s ease; }
+  .result-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    margin: 2rem auto 1rem;
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    box-shadow: 0 0 60px rgba(255,107,53,0.4);
+  }
+  #result h2 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; margin-bottom: .5rem; }
+  #result p { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+  .stars { font-size: 2rem; margin: .5rem 0 1rem; }
+  .btn-menu {
+    padding: .9rem 2.5rem;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    color: var(--text); border-radius: 12px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; margin: .4rem; transition: all .2s;
+  }
+  .btn-menu:hover { border-color: var(--orange); }
+  .btn-primary {
+    padding: .9rem 2.5rem;
+    background: linear-gradient(135deg, var(--orange), var(--orange2));
+    color: white; border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    cursor: pointer; margin: .4rem; transition: all .2s;
+    box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+
+<div class="wrap">
+  <header>
+    <h1>La Edad Media<br>en la Península Ibérica</h1>
+    <p>Elige un modo de juego para repasar el tema</p>
+  </header>
+
+  <div class="scorebar">
+    <div class="chip">🏆 Puntos: <span id="totalScore">0</span></div>
+    <div class="chip">🔥 Racha: <span id="streak">0</span></div>
+  </div>
+
+  <div id="menu">
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startMode('test')">
+        <div class="mode-icon">🧠</div>
+        <h3>Test</h3>
+        <p>Responde preguntas de opción múltiple sobre la conquista musulmana, la Reconquista y la cultura medieval.</p>
+      </div>
+      <div class="mode-card" onclick="startMode('fill')">
+        <div class="mode-icon">✍️</div>
+        <h3>Completa la frase</h3>
+        <p>Escribe la palabra clave que falta en definiciones y datos importantes del tema.</p>
+      </div>
+      <div class="mode-card" onclick="startMode('match')">
+        <div class="mode-icon">🔗</div>
+        <h3>Empareja</h3>
+        <p>Une cada concepto, personaje o lugar con su definición o descripción correcta.</p>
+      </div>
+      <div class="mode-card" onclick="startMode('true')">
+        <div class="mode-icon">⚡</div>
+        <h3>Verdadero o Falso</h3>
+        <p>Decide rápido si cada afirmación sobre la Edad Media peninsular es correcta o no.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="game">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="modeLabel">Test</span>
+        <span id="qCount">1 / 10</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="questionArea"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+  </div>
+
+  <div id="result">
+    <div class="result-circle" id="resultScore"></div>
+    <div class="stars" id="resultStars"></div>
+    <h2 id="resultTitle"></h2>
+    <p id="resultMsg"></p>
+    <div>
+      <button class="btn-primary" onclick="restartMode()">Jugar de nuevo</button>
+      <button class="btn-menu" onclick="goMenu()">Menú</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// BANCO DE PREGUNTAS
+// ══════════════════════════════════════════════
+
+const testQuestions = [
+  {
+    q: "¿En qué año llegaron los musulmanes a la Península Ibérica?",
+    opts: ["588","711","722","1085"],
+    a: 1, exp: "En el año 711 los musulmanes cruzaron el estrecho de Gibraltar y derrotaron a los visigodos en la batalla de Guadalete."
+  },
+  {
+    q: "¿Cómo se llamaba la batalla en la que los musulmanes derrotaron a los visigodos?",
+    opts: ["Batalla de Covadonga","Batalla de las Navas de Tolosa","Batalla de Guadalete","Batalla de Poitiers"],
+    a: 2, exp: "En la batalla de Guadalete (711) los musulmanes, liderados por Tariq y luego Muza, vencieron al ejército visigodo."
+  },
+  {
+    q: "¿Cómo se llamaba el territorio peninsular bajo dominio musulmán?",
+    opts: ["Al-Magreb","Al-Ándalus","Califato de Bagdad","Emirato de Damasco"],
+    a: 1, exp: "Al-Ándalus fue el nombre dado al territorio de la Península Ibérica bajo dominio musulmán."
+  },
+  {
+    q: "¿Cuál fue la capital de al-Ándalus?",
+    opts: ["Toledo","Sevilla","Granada","Córdoba"],
+    a: 3, exp: "Los musulmanes establecieron su capital en Córdoba, que llegó a superar los 100.000 habitantes."
+  },
+  {
+    q: "¿Quién fue el primer califa de al-Ándalus, proclamado en el año 929?",
+    opts: ["Abderramán I","Abderramán III","Alfonso VI","Almanzor"],
+    a: 1, exp: "Abderramán III se proclamó califa en el año 929, iniciando una época de gran esplendor político y económico."
+  },
+  {
+    q: "¿Dónde se organizaron los primeros núcleos de resistencia cristiana?",
+    opts: ["En las llanuras de Castilla y en Portugal","En las montañas asturianas y en los Pirineos","En Toledo y Zaragoza","En Galicia y en Andalucía"],
+    a: 1, exp: "Tanto las montañas asturianas (Cordillera Cantábrica) como los Pirineos quedaron al margen de la ocupación musulmana y fueron los focos de la resistencia cristiana."
+  },
+  {
+    q: "¿En qué batalla del año 722 don Pelayo derrotó a los musulmanes?",
+    opts: ["Batalla de Guadalete","Batalla de Poitiers","Batalla de Covadonga","Batalla de las Navas de Tolosa"],
+    a: 2, exp: "Don Pelayo, proclamado rey, derrotó a los musulmanes en Covadonga (722), dando inicio al reino de Asturias."
+  },
+  {
+    q: "¿Cómo se denominó la fragmentación del califato en pequeños reinos independientes?",
+    opts: ["Periodo almohade","Reinos de taifas","Emirato independiente","Periodo nazarí"],
+    a: 1, exp: "Tras la desintegración del califato en 1031, el territorio se dividió en los reinos de taifas, gobernados por los antiguos gobernadores locales."
+  },
+  {
+    q: "¿Qué pueblo norteafricano frenó el avance cristiano en la batalla de Sagrajas (1086)?",
+    opts: ["Almohades","Nazaríes","Almorávides","Benimerines"],
+    a: 2, exp: "Los almorávides, llamados por los reyes de taifas para frenar el avance cristiano, derrotaron a Alfonso VI en la batalla de Sagrajas en 1086."
+  },
+  {
+    q: "¿En qué batalla de 1212 los cristianos derrotaron decisivamente a los almohades?",
+    opts: ["Batalla de Covadonga","Batalla de Guadalete","Batalla de las Navas de Tolosa","Batalla de Sagrajas"],
+    a: 2, exp: "En las Navas de Tolosa (1212) los reinos cristianos vencieron a los almohades, abriendo el camino para la conquista del sur peninsular."
+  },
+  {
+    q: "¿Quién unificó definitivamente Castilla y León en la Corona de Castilla en 1230?",
+    opts: ["Alfonso VI","Fernando III","Jaime I","Alfonso X"],
+    a: 1, exp: "Fernando III unificó definitivamente Castilla y León en la Corona de Castilla en el año 1230."
+  },
+  {
+    q: "¿Qué tratado de 1244 reconoció la autoridad castellana sobre Murcia?",
+    opts: ["Tratado de Tordesillas","Tratado de Alcáçovas","Tratado de Almizra","Tratado de Utrecht"],
+    a: 2, exp: "El Tratado de Almizra (1244) fijó los límites entre la Corona de Aragón y la Corona de Castilla, reconociendo la autoridad castellana sobre Murcia."
+  },
+  {
+    q: "¿Qué característica principal tenía la agricultura de al-Ándalus respecto a la del norte cristiano?",
+    opts: ["Era exclusivamente de secano","Los musulmanes introdujeron el regadío y nuevos cultivos como el arroz o la naranja","Era más pobre y solo producía cereales","No tenía comercio exterior"],
+    a: 1, exp: "Los musulmanes mejoraron la agricultura con norias, acequias y nuevos cultivos: arroz, caña de azúcar, algodón, naranja, berenjena..."
+  },
+  {
+    q: "¿Qué grupo social de al-Ándalus eran los mozárabes?",
+    opts: ["Musulmanes convertidos al cristianismo","Musulmanes de origen beréber","Cristianos que vivían bajo dominio musulmán conservando su religión","Judíos convertidos al islam"],
+    a: 2, exp: "Los mozárabes eran cristianos que vivían en al-Ándalus. Conservaban su religión pero adoptaron aspectos de la cultura árabe como la lengua y las costumbres."
+  },
+  {
+    q: "¿Cuál fue el último reino musulmán en la Península Ibérica, conquistado en 1492?",
+    opts: ["Emirato de Córdoba","Taifa de Sevilla","Reino nazarí de Granada","Califato almohade"],
+    a: 2, exp: "El reino nazarí de Granada fue el último reducto musulmán en la Península. Los Reyes Católicos lo conquistaron en 1492."
+  },
+  {
+    q: "¿Qué estilo artístico surgió en los reinos cristianos a partir del siglo XI gracias al Camino de Santiago?",
+    opts: ["Arte mozárabe","Arte mudéjar","Arte románico","Arte gótico"],
+    a: 2, exp: "El fin del aislamiento de la Península gracias a las peregrinaciones a Santiago de Compostela hizo posible la aparición del arte románico a partir del siglo XI."
+  },
+  {
+    q: "¿Cómo se llama el tipo de arte prerrománico surgido en Asturias en el siglo IX?",
+    opts: ["Arte mozárabe","Arte asturiano","Arte visigodo","Arte carolingio"],
+    a: 1, exp: "El arte asturiano surgió en el reino de Asturias en el siglo IX, recogiendo aspectos del arte tardorromano y carolingio. Un ejemplo es Santa María del Naranco (Oviedo)."
+  },
+  {
+    q: "¿Qué mezquita es el ejemplo más destacado del periodo califal del arte andalusí?",
+    opts: ["Mezquita de Sevilla","Aljafería de Zaragoza","Mezquita de Córdoba","Alhambra de Granada"],
+    a: 2, exp: "La mezquita de Córdoba es el edificio más representativo del periodo califal, famosa por su sala de oración con cientos de columnas y arcos superpuestos."
+  },
+  {
+    q: "¿Cómo se denomina el proceso de repoblación en el que los reyes repartieron tierras entre nobles y órdenes militares?",
+    opts: ["Repoblación libre","Repoblación concejil","Repartimientos","Presura"],
+    a: 2, exp: "Los repartimientos, desde el siglo XIII, consistieron en dividir el territorio entre quienes participaron en su conquista; los nobles y las órdenes militares recibieron grandes extensiones de tierras."
+  },
+  {
+    q: "¿Qué lengua hablaba la población de la Península Ibérica tras la desaparición del Imperio romano?",
+    opts: ["Árabe","Latín vulgar","Castellano medieval","Griego"],
+    a: 1, exp: "Tras la caída del Imperio romano se siguió hablando latín vulgar, difundido por los soldados romanos. Con el tiempo evolucionó hacia las lenguas romances."
+  },
+];
+
+const fillQuestions = [
+  { q: "En el año 711, los musulmanes derrotaron a los visigodos en la batalla de ___.", a: "Guadalete", alt: ["guadalete"] },
+  { q: "El territorio peninsular bajo dominio musulmán recibió el nombre de ___.", a: "al-Ándalus", alt: ["al ándalus","al-andalus","al andalus"] },
+  { q: "Los musulmanes establecieron la capital de al-Ándalus en ___.", a: "Córdoba", alt: ["cordoba"] },
+  { q: "En el año 929, ___ se proclamó califa de al-Ándalus.", a: "Abderramán III", alt: ["abderraman iii","abderramán 3","abderraman 3"] },
+  { q: "Don Pelayo derrotó a los musulmanes en la batalla de ___ en el año 722.", a: "Covadonga", alt: ["covadonga"] },
+  { q: "Tras la desintegración del califato en 1031, el territorio se fragmentó en reinos de ___.", a: "taifas", alt: ["taifas"] },
+  { q: "Los almorávides derrotaron a Alfonso VI en la batalla de ___ (1086).", a: "Sagrajas", alt: ["sagrajas"] },
+  { q: "En la batalla de las ___ (1212), los cristianos vencieron a los almohades.", a: "Navas de Tolosa", alt: ["navas de tolosa"] },
+  { q: "Fernando III unificó Castilla y León en la Corona de ___ en 1230.", a: "Castilla", alt: ["castilla"] },
+  { q: "El Tratado de ___ (1244) reconoció la autoridad castellana sobre Murcia.", a: "Almizra", alt: ["almizra"] },
+  { q: "Los cristianos que vivían en al-Ándalus conservando su religión se llamaban ___.", a: "mozárabes", alt: ["mozarabes"] },
+  { q: "Los musulmanes convertidos al islam de origen hispano o visigodo se llamaban ___.", a: "muladíes", alt: ["muladies","muladi","muladí"] },
+  { q: "Toledo es conocida como la 'Ciudad de las Tres ___' por haber convivido en ella musulmanes, cristianos y judíos.", a: "Culturas", alt: ["culturas"] },
+  { q: "El arte prerrománico surgido en Asturias en el siglo IX se denomina arte ___.", a: "asturiano", alt: ["asturiano"] },
+  { q: "El estilo artístico que surgió en los reinos cristianos a partir del siglo XI, favorecido por el Camino de Santiago, se llama arte ___.", a: "románico", alt: ["romanico","románico"] },
+  { q: "La ___ de Granada es el ejemplo más representativo del periodo nazarí del arte andalusí.", a: "Alhambra", alt: ["alhambra"] },
+  { q: "Los judíos solían vivir en barrios separados denominados ___.", a: "juderías", alt: ["juderias"] },
+  { q: "Los musulmanes introdujeron el ___ mediante norias y acequias para mejorar la producción agrícola.", a: "regadío", alt: ["regadio","riego"] },
+  { q: "Las primeras lenguas que surgieron a partir del latín vulgar se denominan lenguas ___.", a: "romances", alt: ["romances"] },
+  { q: "El último reino musulmán de la Península, conquistado por los Reyes Católicos en 1492, fue el reino nazarí de ___.", a: "Granada", alt: ["granada"] },
+];
+
+const matchSets = [
+  {
+    title: "Periodos de al-Ándalus",
+    pairs: [
+      { term: "Emirato dependiente", def: "Provincia del califato omeya de Damasco" },
+      { term: "Emirato independiente", def: "Abderramán I rechaza la autoridad del califa (756)" },
+      { term: "Califato", def: "Abderramán III asume poder político y religioso (929)" },
+      { term: "Reinos de taifas", def: "Fragmentación del califato tras 1031" },
+      { term: "Periodo almohade", def: "Control norteafricano; capital en Sevilla" },
+      { term: "Reino nazarí", def: "Último reducto musulmán; capital Granada" },
+    ]
+  },
+  {
+    title: "Arte andalusí",
+    pairs: [
+      { term: "Mezquita de Córdoba", def: "Ejemplo del periodo califal" },
+      { term: "Aljafería de Zaragoza", def: "Fortaleza del periodo taifa" },
+      { term: "Giralda de Sevilla", def: "Obra del periodo almohade" },
+      { term: "Alhambra de Granada", def: "Ciudad-palacio del periodo nazarí" },
+      { term: "Arco de herradura", def: "Rasgo característico del arte andalusí" },
+      { term: "Mocárabes", def: "Cúpulas con estalactitas de yeso" },
+    ]
+  },
+  {
+    title: "Reinos y personajes cristianos",
+    pairs: [
+      { term: "Don Pelayo", def: "Venció a los musulmanes en Covadonga (722)" },
+      { term: "Alfonso III", def: "Avanzó por la Meseta y fijó la frontera en el Duero" },
+      { term: "Fernán González", def: "Gobernó Castilla de forma autónoma desde 951" },
+      { term: "Alfonso VI", def: "Conquistó la taifa de Toledo en 1085" },
+      { term: "Fernando III", def: "Unificó definitivamente Castilla y León (1230)" },
+      { term: "Jaime I el Conquistador", def: "Ocupó Valencia y las Islas Baleares" },
+    ]
+  },
+  {
+    title: "Sociedad andalusí",
+    pairs: [
+      { term: "Árabes", def: "Élite política que acaparó cargos y las mejores tierras" },
+      { term: "Bereberes", def: "Llegaron del norte de África; obtuvieron menos beneficios" },
+      { term: "Muladíes", def: "Hispanos convertidos al islam; grupo más numeroso" },
+      { term: "Mozárabes", def: "Cristianos que adoptaron la lengua y costumbres árabes" },
+      { term: "Judíos (dimmíes)", def: "Minoría dedicada al comercio; vivían en juderías" },
+      { term: "Esclavos", def: "Comprados o apresados en guerra; sin derechos" },
+    ]
+  },
+  {
+    title: "Repoblación cristiana",
+    pairs: [
+      { term: "Repoblación libre", def: "Campesinos libres al norte del Duero; presura" },
+      { term: "Repoblación concejil", def: "Tierras repartidas a concejos o municipios (ss. XI-XII)" },
+      { term: "Repartimientos", def: "Nobles y órdenes militares reciben grandes latifundios (s. XIII)" },
+      { term: "Presura", def: "Propiedad obtenida al ocupar tierra deshabitada" },
+      { term: "Órdenes militares", def: "Recompensadas con grandes extensiones al sur" },
+      { term: "Concejo", def: "Municipio donde el rey otorgaba libertades y privilegios" },
+    ]
+  }
+];
+
+const truefalse = [
+  { q: "Los musulmanes llegaron a la Península Ibérica en el año 711.", a: true, exp: "Correcto. En el 711 cruzaron el estrecho de Gibraltar y derrotaron a los visigodos en la batalla de Guadalete." },
+  { q: "La capital de al-Ándalus fue Toledo.", a: false, exp: "Falso. La capital de al-Ándalus fue Córdoba, que llegó a superar los 100.000 habitantes en su época de mayor esplendor." },
+  { q: "Don Pelayo venció a los musulmanes en la batalla de Covadonga en el año 722.", a: true, exp: "Correcto. Esta victoria es considerada el inicio de la Reconquista y del reino de Asturias." },
+  { q: "Los reinos de taifas surgieron tras la desintegración del califato en el año 1031.", a: true, exp: "Correcto. La muerte de Almanzor y la inestabilidad política llevaron a la fragmentación del califato en reinos de taifas." },
+  { q: "Los almorávides venían del norte de Europa.", a: false, exp: "Falso. Los almorávides eran un pueblo norteafricano que tenía su capital en Marrakech." },
+  { q: "La batalla de las Navas de Tolosa (1212) fue una victoria cristiana frente a los almohades.", a: true, exp: "Correcto. Esta victoria abrió el camino para la conquista del sur de la Península." },
+  { q: "Portugal se independizó del reino de León en el año 1128.", a: true, exp: "Correcto. Portugal se independizó un siglo antes de que Fernando III unificara Castilla y León." },
+  { q: "Los mozárabes eran musulmanes que se convirtieron al cristianismo.", a: false, exp: "Falso. Los mozárabes eran cristianos que vivían bajo dominio musulmán. Conservaban su religión pero adoptaron aspectos de la cultura árabe." },
+  { q: "Los muladíes eran el grupo más numeroso de al-Ándalus.", a: true, exp: "Correcto. Los muladíes eran hispanos convertidos al islam y constituían el grupo más numeroso de la sociedad andalusí." },
+  { q: "Las ciudades de al-Ándalus eran mucho más pequeñas que las ciudades cristianas del norte.", a: false, exp: "Falso. Todo lo contrario: Córdoba o Granada superaban los 100.000 habitantes, multiplicando por diez la población de las principales ciudades cristianas." },
+  { q: "El arte románico apareció en la Península gracias en parte al Camino de Santiago.", a: true, exp: "Correcto. El flujo de peregrinos puso fin al aislamiento peninsular y permitió la llegada del románico a partir del siglo XI." },
+  { q: "La mezquita de Córdoba pertenece al periodo nazarí del arte andalusí.", a: false, exp: "Falso. La mezquita de Córdoba es el edificio más representativo del periodo califal, no del nazarí." },
+  { q: "Toledo es conocida como la 'Ciudad de las Tres Culturas' porque en ella convivieron musulmanes, cristianos y judíos.", a: true, exp: "Correcto. Toledo es el símbolo de la convivencia cultural de la Edad Media peninsular." },
+  { q: "Los musulmanes introdujeron en la Península nuevos cultivos como el arroz, la naranja y la berenjena.", a: true, exp: "Correcto. Además del regadío, los musulmanes trajeron novedades agrícolas que transformaron la producción alimentaria peninsular." },
+  { q: "Las lenguas romances surgieron directamente del árabe.", a: false, exp: "Falso. Las lenguas romances surgieron de la evolución del latín vulgar. La decadencia de las ciudades y el aislamiento político favorecieron la aparición de dialectos que se convirtieron en lenguas romances." },
+  { q: "La Alhambra de Granada es un conjunto de palacios, jardines y fortalezas del periodo nazarí.", a: true, exp: "Correcto. La Alhambra es la ciudad-palacio amurallada de los sultanes nazaríes, organizada en torno a una serie de patios." },
+  { q: "En la sociedad andalusí, los no musulmanes no pagaban ningún impuesto especial.", a: false, exp: "Falso. Los no musulmanes (dimmíes) pagaban más impuestos y sufrían algunas limitaciones de derechos." },
+  { q: "El arte asturiano es un estilo prerrománico surgido en el reino de Asturias en el siglo IX.", a: true, exp: "Correcto. El arte asturiano recogió aspectos del arte tardorromano y carolingio. Un ejemplo es Santa María del Naranco en Oviedo." },
+];
+
+// ══════════════════════════════════════════════
+// ESTADO
+// ══════════════════════════════════════════════
+let currentMode = '';
+let questions = [];
+let qIndex = 0;
+let score = 0;
+let totalScore = 0;
+let streak = 0;
+let answered = false;
+let matchState = {};
+
+function saveScore() {
+  document.getElementById('totalScore').textContent = totalScore;
+  document.getElementById('streak').textContent = streak;
+}
+
+// ══════════════════════════════════════════════
+// NAVEGACIÓN
+// ══════════════════════════════════════════════
+function startMode(mode) {
+  currentMode = mode;
+  qIndex = 0; score = 0; answered = false;
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+
+  const labels = { test:'Test', fill:'Completa la frase', match:'Empareja', true:'Verdadero o Falso' };
+  document.getElementById('modeLabel').textContent = labels[mode];
+
+  if (mode === 'test') questions = shuffle([...testQuestions]).slice(0, 12);
+  else if (mode === 'fill') questions = shuffle([...fillQuestions]);
+  else if (mode === 'match') questions = shuffle([...matchSets]);
+  else if (mode === 'true') questions = shuffle([...truefalse]).slice(0, 12);
+
+  renderQuestion();
+}
+
+function goMenu() {
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('menu').style.display = 'block';
+}
+
+function restartMode() { startMode(currentMode); }
+
+// ══════════════════════════════════════════════
+// RENDERIZAR PREGUNTAS
+// ══════════════════════════════════════════════
+function renderQuestion() {
+  answered = false;
+  const total = questions.length;
+  document.getElementById('qCount').textContent = `${qIndex+1} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(qIndex/total)*100}%`;
+  document.getElementById('btnNext').classList.remove('show');
+  const area = document.getElementById('questionArea');
+  if (currentMode === 'test') renderTest(area);
+  else if (currentMode === 'fill') renderFill(area);
+  else if (currentMode === 'match') renderMatch(area);
+  else if (currentMode === 'true') renderTrue(area);
+}
+
+function renderTest(area) {
+  const q = questions[qIndex];
+  const letters = ['A','B','C','D'];
+  area.innerHTML = `
+    <div class="question-card">
+      <div class="q-badge">Pregunta ${qIndex+1}</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="options">
+      ${q.opts.map((o,i) => `
+        <button class="opt" onclick="answerTest(${i})" id="opt${i}">
+          <span class="opt-letter">${letters[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+}
+
+function answerTest(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  const fb = document.getElementById('feedback');
+  document.querySelectorAll('.opt').forEach(o => o.classList.add('disabled'));
+  if (i === q.a) {
+    document.getElementById(`opt${i}`).classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.exp}`;
+    score++; streak++;
+    totalScore += (streak > 2 ? 15 : 10);
+  } else {
+    document.getElementById(`opt${i}`).classList.add('wrong');
+    document.getElementById(`opt${q.a}`).classList.add('correct');
+    fb.className = 'feedback show ko';
+    fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.exp}`;
+    streak = 0;
+  }
+  saveScore();
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function renderFill(area) {
+  const q = questions[qIndex];
+  area.innerHTML = `
+    <div class="question-card">
+      <div class="q-badge">Completa</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="fillInput" placeholder="Escribe tu respuesta..." autocomplete="off"
+        onkeydown="if(event.key==='Enter')checkFill()">
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-next show" style="margin-top:.75rem" onclick="checkFill()">Comprobar</button>`;
+  setTimeout(() => document.getElementById('fillInput').focus(), 100);
+}
+
+function checkFill() {
+  if (answered) return;
+  const q = questions[qIndex];
+  const val = document.getElementById('fillInput').value.trim().toLowerCase();
+  const correct = [q.a.toLowerCase(), ...(q.alt || []).map(x=>x.toLowerCase())];
+  const fb = document.getElementById('feedback');
+  answered = true;
+  document.getElementById('fillInput').disabled = true;
+  if (correct.includes(val)) {
+    document.getElementById('fillInput').classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>¡Correcto!</strong>`;
+    score++; streak++; totalScore += 10;
+  } else {
+    document.getElementById('fillInput').classList.add('wrong');
+    fb.className = 'feedback show ko';
+    fb.innerHTML = `❌ <strong>Respuesta correcta:</strong> <strong>${q.a}</strong>`;
+    streak = 0;
+  }
+  saveScore();
+  const btn = document.querySelector('.btn-next.show');
+  if(btn){ btn.onclick = nextQuestion; btn.textContent = 'Siguiente →'; }
+}
+
+function renderMatch(area) {
+  const set = questions[qIndex];
+  const pairs = shuffle([...set.pairs]);
+  const terms = pairs.map(p => p.term);
+  const defs = shuffle(pairs.map(p => p.def));
+  matchState = { pairs, terms, defs, selected: null, side: null, matched: new Set(), errors: 0 };
+  area.innerHTML = `
+    <div class="question-card">
+      <div class="q-badge">Empareja — ${set.title}</div>
+      <div class="question-text">Selecciona un concepto y luego su definición</div>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="colTerms">
+        ${terms.map((t,i) => `<div class="match-item" id="term${i}" onclick="selectMatch('term',${i})">${t}</div>`).join('')}
+      </div>
+      <div class="match-col" id="colDefs">
+        ${defs.map((d,i) => `<div class="match-item" id="def${i}" onclick="selectMatch('def',${i})">${d}</div>`).join('')}
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+}
+
+function selectMatch(side, idx) {
+  const ms = matchState;
+  const el = document.getElementById(`${side}${idx}`);
+  if (el.classList.contains('matched')) return;
+  if (ms.side === null) {
+    ms.selected = idx; ms.side = side;
+    document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+  } else {
+    if (ms.side === side) {
+      document.querySelectorAll('.match-item').forEach(e => e.classList.remove('selected'));
+      ms.selected = idx; ms.side = side;
+      el.classList.add('selected');
+      return;
+    }
+    const termIdx = side === 'def' ? ms.selected : idx;
+    const defIdx  = side === 'def' ? idx : ms.selected;
+    const term = ms.terms[termIdx];
+    const def  = ms.defs[defIdx];
+    const correct = ms.pairs.find(p => p.term === term)?.def === def;
+    if (correct) {
+      document.getElementById(`term${termIdx}`).classList.add('matched');
+      document.getElementById(`def${defIdx}`).classList.add('matched');
+      ms.matched.add(term);
+      if (ms.matched.size === ms.pairs.length) {
+        const fb = document.getElementById('feedback');
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `✅ <strong>¡Todos emparejados!</strong> ${ms.errors === 0 ? 'Sin errores. ¡Perfecto!' : `${ms.errors} error(es).`}`;
+        score++; totalScore += (ms.errors === 0 ? 15 : 8);
+        saveScore();
+        document.getElementById('btnNext').classList.add('show');
+      }
+    } else {
+      ms.errors++; streak = 0; saveScore();
+      const tEl = document.getElementById(`term${termIdx}`);
+      const dEl = document.getElementById(`def${defIdx}`);
+      tEl.classList.add('error'); dEl.classList.add('error');
+      setTimeout(() => { tEl.classList.remove('error','selected'); dEl.classList.remove('error','selected'); }, 500);
+    }
+    ms.selected = null; ms.side = null;
+    document.querySelectorAll('.match-item:not(.matched)').forEach(e => e.classList.remove('selected'));
+  }
+}
+
+function renderTrue(area) {
+  const q = questions[qIndex];
+  area.innerHTML = `
+    <div class="question-card">
+      <div class="q-badge">Verdadero o Falso</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="options">
+      <button class="opt" onclick="answerTrue(true)" id="optT">
+        <span class="opt-letter">V</span> Verdadero
+      </button>
+      <button class="opt" onclick="answerTrue(false)" id="optF">
+        <span class="opt-letter">F</span> Falso
+      </button>
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+}
+
+function answerTrue(val) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qIndex];
+  const fb = document.getElementById('feedback');
+  document.querySelectorAll('.opt').forEach(o => o.classList.add('disabled'));
+  const correctEl = q.a ? 'optT' : 'optF';
+  const chosenEl  = val ? 'optT' : 'optF';
+  if (val === q.a) {
+    document.getElementById(chosenEl).classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.exp}`;
+    score++; streak++; totalScore += 10;
+  } else {
+    document.getElementById(chosenEl).classList.add('wrong');
+    document.getElementById(correctEl).classList.add('correct');
+    fb.className = 'feedback show ko';
+    fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.exp}`;
+    streak = 0;
+  }
+  saveScore();
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('game').style.display = 'none';
+  const res = document.getElementById('result');
+  res.style.display = 'block';
+  const total = questions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('resultScore').textContent = pct + '%';
+  let stars = pct >= 90 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+  let title = pct >= 90 ? '¡Excelente!' : pct >= 60 ? '¡Bien hecho!' : 'Sigue practicando';
+  let msg = pct >= 90 ? `Has acertado ${score} de ${total}. ¡Dominas el tema!`
+           : pct >= 60 ? `Has acertado ${score} de ${total}. Repasa los errores.`
+           : `Has acertado ${score} de ${total}. Te recomiendo repasar el PDF.`;
+  document.getElementById('resultStars').textContent = stars;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+document.getElementById('totalScore').textContent = totalScore;
+</script>
+</body>
+</html>
